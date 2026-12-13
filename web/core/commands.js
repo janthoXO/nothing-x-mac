@@ -91,30 +91,33 @@ const NOISE_CODES = [
   { code: 0x07, mode: 'transparency', strength: null },
 ];
 
-// payload: [?, code, ...] -> { mode, strength } or null
-function decodeNoiseMode(payload) {
-  const entry = NOISE_CODES.find((e) => e.code === payload[1]);
-  return entry ? { mode: entry.mode, strength: entry.strength } : null;
+// Tagged reports contain [type, code, 0] entries. The current mode (1)
+// and remembered ANC strength (2) can arrive in either order.
+function decodeNoiseMode(payload, previous = {}) {
+  let modeEntry;
+  let strengthEntry;
+  let tagged = false;
+  for (let at = 0; at + 2 < payload.length; at += 3) {
+    const [type, value, reserved] = payload.slice(at, at + 3);
+    if (reserved !== 0 || (type !== 1 && type !== 2)) continue;
+    tagged = true;
+    const code = value === 0xfe ? 0x07 : value === 0x00 ? 0x05 : value;
+    const entry = NOISE_CODES.find((candidate) => candidate.code === code);
+    if (type === 1 && entry) modeEntry = entry;
+    if (type === 2 && entry?.mode === 'anc') strengthEntry = entry;
+  }
+
+  if (!tagged) {
+    const entry = NOISE_CODES.find(({ code }) => code === payload[1]);
+    return entry ? { mode: entry.mode, strength: entry.strength } : null;
+  }
+  if (!modeEntry && (!strengthEntry || previous.mode !== 'anc')) return null;
+  const mode = modeEntry?.mode ?? previous.mode;
+  const strength = mode === 'anc' ? strengthEntry?.strength ?? modeEntry.strength : null;
+  return { mode, strength };
 }
 
-function decodeProNoiseMode(payload, previous = {}) {
-  let { mode, strength } = previous;
-  let changed = false;
-  for (let at = 0; at + 1 < payload.length; at += 3) {
-    const type = payload[at];
-    const value = payload[at + 1];
-    const code = value === 0xfe ? 7 : value === 0 ? 5 : value;
-    const entry = NOISE_CODES.find((e) => e.code === code);
-    if (type === 1 && entry) {
-      ({ mode, strength } = entry);
-      changed = true;
-    } else if (type === 2 && mode === 'anc' && entry?.mode === 'anc') {
-      strength = entry.strength;
-      changed = true;
-    }
-  }
-  return changed ? { mode, strength } : null;
-}
+const decodeProNoiseMode = decodeNoiseMode;
 
 // strength only matters for mode "anc"; it defaults to high.
 function encodeNoiseMode(mode, strength = 'high') {

@@ -145,6 +145,13 @@ hr {
 .bud.clickable:hover { background: var(--hover); }
 .bud.clickable:active { background: var(--chip); }
 .bud-icon { width: 34px; height: 34px; margin-bottom: 2px; }
+.neckband-icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.neckband-ends { stroke-width: 4; }
 .bud-label { font-size: 11px; color: var(--text-secondary); }
 .bud-level {
   display: flex;

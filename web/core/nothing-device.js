@@ -9,7 +9,7 @@
 import { Emitter } from './emitter.js';
 import { encodeFrame, FrameParser } from './protocol.js';
 import {
-  Command, Response, decodeBattery, decodeNoiseMode, decodeProNoiseMode, encodeNoiseMode, decodeBass, encodeBass,
+  Command, Response, decodeBattery, decodeNoiseMode, encodeNoiseMode, decodeBass, encodeBass,
 } from './commands.js';
 import { capabilitiesForName, bassLevels } from './models.js';
 import { ConfirmedSetting } from './confirmed-setting.js';
@@ -56,11 +56,12 @@ class NothingDevice extends Emitter {
     this.batteryTimer = null;
     // Strength to use when noise cancellation is turned back on.
     this.lastAncStrength = 'high';
+    this.confirmedNoise = null;
 
     this.noise = new ConfirmedSetting({
       read: () => this.#send(Command.GET_NOISE_MODE),
       matches: (r, t) => r.mode === t.mode && (r.mode !== 'anc' || r.strength === t.strength),
-      onTimeout: () => this.#update({ noisePending: false }),
+      onTimeout: () => this.#setNoiseState(this.confirmedNoise?.mode ?? null, this.confirmedNoise?.strength ?? null),
     });
     this.bassSetting = new ConfirmedSetting({
       read: () => this.#send(Command.GET_BASS),
@@ -113,17 +114,19 @@ class NothingDevice extends Emitter {
   // in flight, so rapid clicks can't queue up commands on the earbuds.
 
   setNoiseMode(mode) {
-    if (!this.state.connected || this.noise.pending || mode === this.state.noiseMode) return;
-    if (this.state.capabilities.pro && mode === 'transparency' && this.state.flatEq !== false) return;
+    if (!this.state.connected || this.noise.pending || mode === this.state.noiseMode) return false;
+    if (this.state.capabilities.pro && mode === 'transparency' && this.state.flatEq !== false) return false;
     const strength = mode === 'anc' ? this.#usableStrength(this.lastAncStrength) : null;
     this.#applyNoise(mode, strength);
+    return true;
   }
 
   // 'low' | 'mid' | 'high' | 'adaptive'
   setAncStrength(strength) {
-    if (!this.state.connected || this.noise.pending) return;
-    if (this.state.noiseMode === 'anc' && strength === this.state.ancStrength) return;
+    if (!this.state.connected || this.noise.pending) return false;
+    if (this.state.noiseMode === 'anc' && strength === this.state.ancStrength) return false;
     this.#applyNoise('anc', this.#usableStrength(strength));
+    return true;
   }
 
   // { enabled?: boolean, level?: number } — missing fields keep their current value.
@@ -148,10 +151,10 @@ class NothingDevice extends Emitter {
 
   refreshPanel() {
     this.refreshBattery();
+    if (!this.noise.pending) this.#send(Command.GET_NOISE_MODE);
     if (this.state.capabilities.pro) {
       this.#send(Command.GET_FLAT_EQ);
       this.#send(Command.GET_ADVANCED_EQ);
-      this.#send(Command.GET_NOISE_MODE);
     }
   }
 
@@ -237,11 +240,12 @@ class NothingDevice extends Emitter {
   }
 
   #onNoiseReport(report) {
+    this.confirmedNoise = report;
+    if (report.mode === 'anc' && report.strength) this.lastAncStrength = report.strength;
     if (this.noise.accept(report)) this.#setNoiseState(report.mode, report.strength);
   }
 
   #setNoiseState(mode, strength) {
-    if (mode === 'anc' && strength) this.lastAncStrength = strength;
     this.#update({
       noiseMode: mode,
       ancStrength: mode === 'anc' ? strength : null,
@@ -313,6 +317,7 @@ class NothingDevice extends Emitter {
 
   #onDisconnected() {
     this.lastAncStrength = 'high';
+    this.confirmedNoise = null;
     this.#clearTimers();
     this.parser.reset();
     if (this.state.connected) {
@@ -327,9 +332,7 @@ class NothingDevice extends Emitter {
       if (Response.BATTERY.includes(frame.command)) {
         this.#update({ battery: decodeBattery(frame.payload) });
       } else if (Response.NOISE_MODE.includes(frame.command)) {
-        const report = this.state.capabilities.pro
-          ? decodeProNoiseMode(frame.payload, { mode: this.state.noiseMode, strength: this.state.ancStrength })
-          : decodeNoiseMode(frame.payload);
+        const report = decodeNoiseMode(frame.payload, this.confirmedNoise ?? {});
         if (report) this.#onNoiseReport(report);
       } else if (Response.BASS.includes(frame.command)) {
         if (this.state.capabilities.bassSteps) this.#onBassReport(frame.payload);

@@ -37,11 +37,9 @@
 </p>
 
 <p align="center">
-  <a href="docs/media/carl-pei-reel.mp4">
-    <img src="docs/media/carl-pei-reel.jpg" width="270" alt="Carl Pei's Instagram Reel featuring Nothing X for Mac and Windows">
+  <a href="https://www.instagram.com/reel/Dg0iduKBfP3/">
+    <img src="https://img.shields.io/badge/Watch%20Carl%20Pei%27s%20Reel-E4405F?style=for-the-badge&amp;logo=instagram&amp;logoColor=white" alt="Watch Carl Pei’s Instagram Reel featuring Nothing X" height="36">
   </a>
-  <br>
-  <sub><a href="docs/media/carl-pei-reel.mp4">Watch Carl Pei’s reel featuring the project</a> (32 s) · <a href="https://www.instagram.com/reel/Dg0iduKBfP3/">View on Instagram</a></sub>
 </p>
 
 ---

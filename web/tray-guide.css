@@ -1,0 +1,114 @@
+:root {
+  color-scheme: light dark;
+  --surface: #f8f8f8;
+  --panel: #fff;
+  --text: #1c1c1c;
+  --muted: #505050;
+  --border: #d2d2d2;
+  --accent: #005fb8;
+  --button-text: #fff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface: #202020;
+    --panel: #2c2c2c;
+    --text: #fafafa;
+    --muted: #c9c9c9;
+    --border: #4a4a4a;
+    --accent: #60cdff;
+    --button-text: #161616;
+  }
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--text);
+  font: 14px/1.5 "Segoe UI", system-ui, sans-serif;
+}
+main { padding: 23px 26px; }
+h1 { margin: 0; font-size: 23px; line-height: 1.2; }
+p { margin: 10px 0 18px; color: var(--muted); }
+.already-running,
+[data-already-running] .running { display: none; }
+[data-already-running] .already-running { display: block; }
+
+.illustration {
+  display: grid;
+  align-content: end;
+  gap: 8px;
+  padding-top: 14px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.hidden-icons {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  margin-right: 68px;
+  justify-self: end;
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 12px;
+  animation: show-icons 4s infinite;
+}
+.tray-logo {
+  width: 30px;
+  height: 30px;
+  background: var(--text);
+  mask: url("assets/logo.svg") center / 21px no-repeat;
+  animation: logo-focus 4s infinite;
+}
+.taskbar {
+  display: flex;
+  justify-content: end;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 12px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+.overflow-arrow {
+  display: grid;
+  place-items: center;
+  width: 31px;
+  height: 29px;
+  border: 2px solid transparent;
+  border-radius: 5px;
+  animation: arrow-focus 4s infinite;
+}
+.overflow-arrow span {
+  width: 7px;
+  height: 7px;
+  border: solid var(--text);
+  border-width: 2px 0 0 2px;
+  transform: translateY(2px) rotate(45deg);
+}
+.taskbar-clock { font-size: 12px; font-variant-numeric: tabular-nums; }
+
+@keyframes arrow-focus { 0%, 32% { border-color: var(--accent); } 40%, 100% { border-color: transparent; } }
+@keyframes show-icons { 0%, 24% { opacity: 0; transform: translateY(5px); } 34%, 100% { opacity: 1; transform: none; } }
+@keyframes logo-focus { 0%, 44% { background: var(--text); } 53%, 92% { background: var(--accent); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hidden-icons, .tray-logo, .overflow-arrow { animation: none; }
+  .overflow-arrow { border-color: var(--accent); }
+  .tray-logo { background: var(--accent); }
+}
+
+footer { display: flex; justify-content: flex-end; margin-top: 16px; }
+button {
+  padding: 6px 20px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: var(--accent);
+  color: var(--button-text);
+  font: inherit;
+  cursor: pointer;
+}
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }

@@ -21,6 +21,19 @@
         "minimizable": false,
         "alwaysOnTop": true,
         "skipTaskbar": true
+      },
+      {
+        "label": "tray-guide",
+        "url": "tray-guide.html",
+        "title": "Nothing X is running in the system tray",
+        "width": 480,
+        "height": 420,
+        "visible": false,
+        "focus": false,
+        "center": true,
+        "resizable": false,
+        "maximizable": false,
+        "minimizable": false
       }
     ]
   },

@@ -1,0 +1,8 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "tray-guide",
+  "description": "The Windows tray guide can dismiss its own window.",
+  "platforms": ["windows"],
+  "windows": ["tray-guide"],
+  "permissions": ["core:window:allow-close"]
+}

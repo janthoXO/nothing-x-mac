@@ -153,5 +153,5 @@ pub fn set_login_item_enabled(enabled: bool) -> Result<(), String> {
 /// The quoted path Windows runs at sign-in.
 fn run_command() -> Option<String> {
     let exe = std::env::current_exe().ok()?;
-    Some(format!("\"{}\"", exe.display()))
+    Some(format!("\"{}\" --startup", exe.display()))
 }

@@ -13,6 +13,8 @@ use crate::{app_name, login_item, platform, popover, AUTHOR_URL};
 const TRAY_ID: &str = "main";
 const OPEN_AT_LOGIN: &str = "open-at-login";
 const AUTHOR: &str = "author";
+#[cfg(windows)]
+const GUIDE: &str = "tray-guide";
 const QUIT: &str = "quit";
 
 struct TrayMenu {
@@ -32,10 +34,14 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
     let author = MenuItem::with_id(app, AUTHOR, "Made by Yash Raut · yashraut.me", true, None::<&str>)?;
     let name = app_name(app);
     let quit = MenuItem::with_id(app, QUIT, format!("Quit {name}"), true, None::<&str>)?;
+    #[cfg(windows)]
+    let guide = MenuItem::with_id(app, GUIDE, "How to open Nothing X", true, None::<&str>)?;
     let menu = Menu::with_items(
         app,
         &[
             &open_at_login,
+            #[cfg(windows)]
+            &guide,
             &PredefinedMenuItem::separator(app)?,
             &author,
             &PredefinedMenuItem::separator(app)?,
@@ -81,6 +87,8 @@ pub fn handle_menu_event(app: &AppHandle, id: &str) {
                 eprintln!("[shell] could not open {AUTHOR_URL}: {err}");
             }
         }
+        #[cfg(windows)]
+        GUIDE => crate::tray_guide::show(app, false),
         QUIT => app.exit(0),
         _ => {}
     }

@@ -15,6 +15,8 @@ mod platform;
 mod popover;
 mod popup_menu;
 mod tray;
+#[cfg(windows)]
+mod tray_guide;
 
 use tauri::{AppHandle, Manager, RunEvent};
 
@@ -28,8 +30,20 @@ pub fn app_name(app: &AppHandle) -> String {
 }
 
 fn main() {
+    let builder = tauri::Builder::default();
+    // The plugin must see duplicate launches before the Bluetooth setup runs.
+    #[cfg(windows)]
+    let builder = builder.plugin(tauri_plugin_single_instance::init(|app, args, _| {
+        if !tray_guide::is_startup(args) {
+            tray_guide::show(app, true);
+        }
+    }));
+
+    #[cfg(windows)]
+    let builder = builder.on_page_load(|webview, _| tray_guide::on_page_load(&webview));
+
     #[cfg_attr(not(target_os = "macos"), allow(unused_mut))]
-    let mut app = tauri::Builder::default()
+    let mut app = builder
         .plugin(tauri_plugin_opener::init())
         .manage(popover::PopoverState::default())
         .invoke_handler(tauri::generate_handler![
@@ -51,13 +65,22 @@ fn main() {
                 tray::handle_menu_event(app, id);
             }
         })
-        .on_window_event(popover::on_window_event)
+        .on_window_event(|window, event| {
+            popover::on_window_event(window, event);
+            #[cfg(windows)]
+            tray_guide::on_window_event(window, event);
+        })
         .setup(|app| {
             let handle = app.handle().clone();
 
             login_item::enable_on_first_run(&handle);
             app.manage(bridge::Bridge::start(&handle));
             tray::create(&handle)?;
+            #[cfg(windows)]
+            if !tray_guide::is_startup(std::env::args()) {
+                tray_guide::show(&handle, false);
+            }
+
 
             // Dev convenience: NXM_OPEN=1 npm start opens the popover on launch.
             if std::env::var_os("NXM_OPEN").is_some() {

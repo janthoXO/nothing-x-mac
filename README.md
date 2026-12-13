@@ -24,6 +24,10 @@
   <a href="https://www.instagram.com/reel/Dg0iduKBfP3/">
     <img src="https://img.shields.io/badge/Watch%20Carl%20Pei%27s%20Reel-E4405F?style=for-the-badge&amp;logo=instagram&amp;logoColor=white" alt="Watch Carl Pei’s Instagram Reel featuring Nothing X" height="32">
   </a>
+  &nbsp;
+  <a href="https://youtube.com/shorts/5YRBmxaDcno">
+    <img src="https://img.shields.io/badge/Watch%20on%20YouTube-FF0000?style=for-the-badge&amp;logo=youtube&amp;logoColor=white" alt="Watch the Nothing X video on YouTube Shorts" height="32">
+  </a>
 </p>
 
 <p align="center">

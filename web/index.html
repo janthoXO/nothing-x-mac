@@ -110,6 +110,8 @@
           Made with <i class="sym heart" data-sym="heart" aria-label="love"></i> in India by
           <span class="made-by-name">Yash Raut</span>
         </button>
+        <button type="button" class="made-by update-available" id="update-available"
+          title="Open the update on GitHub" hidden></button>
       </footer>
       </div>
 
@@ -175,11 +177,12 @@
           <span>Firmware</span>
           <span id="qs-firmware">—</span>
         </div>
-        <!-- This app's version, and a link to the latest release on GitHub -->
+        <!-- App version and manual update check -->
         <div class="qs-footer qs-app">
           <span id="qs-app-version">App version</span>
-          <button class="link-btn" id="qs-check-updates" title="Open the latest release on GitHub">Check for updates</button>
+          <button type="button" class="link-btn" id="qs-check-updates">Check for updates</button>
         </div>
+        <p class="qs-update-status" id="qs-update-status" role="status" hidden></p>
       </div>
 
       <!-- Controls view (gestures), opened by clicking the left or right bud in the battery row -->

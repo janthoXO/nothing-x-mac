@@ -15,15 +15,13 @@ mod platform;
 mod popover;
 mod popup_menu;
 mod tray;
+mod updates;
 #[cfg(windows)]
 mod tray_guide;
 
 use tauri::{AppHandle, Manager, RunEvent};
 
 pub const AUTHOR_URL: &str = "https://yashraut.me";
-/// Where "Check for updates" goes: the newest release, with its downloads.
-pub const RELEASES_URL: &str = "https://github.com/yashraut362/nothing-x-mac/releases/latest";
-
 /// The product name for this platform (from the Tauri config).
 pub fn app_name(app: &AppHandle) -> String {
     app.package_info().name.clone()
@@ -46,6 +44,7 @@ fn main() {
     let mut app = builder
         .plugin(tauri_plugin_opener::init())
         .manage(popover::PopoverState::default())
+        .manage(updates::Updates::default())
         .invoke_handler(tauri::generate_handler![
             commands::init,
             eq_presets::read_eq_presets,
@@ -53,7 +52,9 @@ fn main() {
             commands::set_height,
             commands::set_tooltip,
             commands::open_author,
-            commands::open_releases,
+            updates::update_status,
+            updates::check_for_updates,
+            updates::open_update_release,
             commands::quit,
             commands::bridge_connection,
             commands::bridge_write,
@@ -76,6 +77,7 @@ fn main() {
             login_item::enable_on_first_run(&handle);
             app.manage(bridge::Bridge::start(&handle));
             tray::create(&handle)?;
+            updates::start(handle.clone());
             #[cfg(windows)]
             if !tray_guide::is_startup(std::env::args()) {
                 tray_guide::show(&handle, false);

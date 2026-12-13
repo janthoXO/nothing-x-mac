@@ -80,8 +80,10 @@ const nx = {
   onAccent: (cb) => accentListeners.push(cb),
   quit: () => invoke('quit'),
   openAuthor: () => invoke('open_author'),
-  // "Check for updates": opens the latest release on GitHub in the browser.
-  openReleases: () => invoke('open_releases'),
+  updateStatus: () => invoke('update_status'),
+  onUpdateStatus: (callback) => listen('updates:status', ({ payload }) => callback(payload)),
+  checkForUpdates: () => invoke('check_for_updates'),
+  openUpdateRelease: () => invoke('open_update_release'),
   popupMenu,
 
   onDeviceState: (cb) => device.on('change', cb),

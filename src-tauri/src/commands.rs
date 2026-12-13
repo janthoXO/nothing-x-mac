@@ -7,7 +7,7 @@ use serde_json::Value;
 use tauri::{AppHandle, State, WebviewWindow};
 use tauri_plugin_opener::OpenerExt;
 
-use crate::{app_name, bridge::Bridge, platform, popover, tray, AUTHOR_URL, RELEASES_URL};
+use crate::{app_name, bridge::Bridge, platform, popover, tray, AUTHOR_URL};
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -48,12 +48,6 @@ pub fn set_tooltip(app: AppHandle, text: String) {
 #[tauri::command]
 pub fn open_author(app: AppHandle) {
     open_in_browser(&app, AUTHOR_URL);
-}
-
-/// "Check for updates": opens the latest release in the browser.
-#[tauri::command]
-pub fn open_releases(app: AppHandle) {
-    open_in_browser(&app, RELEASES_URL);
 }
 
 fn open_in_browser(app: &AppHandle, url: &str) {

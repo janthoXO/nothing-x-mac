@@ -1,6 +1,7 @@
 // Popover view: renders device state from the earbud core (see platform/nx.js).
 
 import { nx } from '../platform/nx.js';
+import { setupUpdates } from './updates.js';
 
 const LOW_BATTERY = 20;
 // Created once the symbols arrive from the app shell.
@@ -98,7 +99,6 @@ function render(state) {
 // The app's own version, next to the firmware version in Quick Settings.
 function renderAppVersion(appVersion) {
   $('#qs-app-version').textContent = `App version ${appVersion}`;
-  $('#qs-check-updates').addEventListener('click', () => nx.openReleases());
 }
 
 function applyPlatform(platform, appName) {
@@ -148,7 +148,7 @@ async function main() {
   });
 
   $('#quit').addEventListener('click', () => nx.quit());
-  $('#made-by-link').addEventListener('click', () => nx.openAuthor());
+  setupUpdates(nx);
 
   // Keep the window sized to the content as states change.
   const panel = $('#panel');

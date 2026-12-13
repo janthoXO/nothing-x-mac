@@ -523,6 +523,12 @@ hr {
   padding-top: 0;
   border-top: 0;
 }
+.qs-update-status {
+  margin: 5px 14px 2px;
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
 /* Text button that opens a web page. */
 .link-btn {
   padding: 0;
@@ -855,3 +861,10 @@ hr {
 #eq-saved-form label {
   color: var(--text-secondary);
 }
+
+
+.made-by.update-available {
+  color: var(--accent);
+  font-weight: 600;
+}
+.made-by.update-available:hover { text-decoration: underline; }

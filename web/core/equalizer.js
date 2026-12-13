@@ -9,6 +9,8 @@ import {
 } from './commands.js';
 import { ConfirmedSetting } from './confirmed-setting.js';
 
+import { validGains } from './eq-library.js';
+
 const GAIN_LIMIT = 6;
 // Slider drags can fire quickly; only the last value within this window is sent.
 const CUSTOM_SEND_DELAY_MS = 120;
@@ -16,6 +18,8 @@ const LOCAL_CUSTOM_WINS_MS = 1_000;
 
 function initialEqState() {
   return {
+    savedId: null,
+    savedPending: false,
     preset: null, // preset id once read
     pending: false, // a preset change is waiting for confirmation
     advanced: null, // Pro: the headphones are using their saved Advanced EQ
@@ -37,10 +41,20 @@ class Equalizer {
     this.customReadTimer = null;
     this.lastLocalCustomAt = 0;
 
+    this.savedRequest = null;
+    this.confirmedPreset = null;
+
     this.confirm = new ConfirmedSetting({
       read: () => this.send(this.#commands().get),
       matches: (report, target) => report === target,
-      onTimeout: () => this.patch({ pending: false }),
+      onTimeout: () => {
+        if (this.savedRequest) {
+          this.savedRequest = null;
+          this.patch({ preset: this.confirmedPreset, pending: false, savedPending: false });
+        } else {
+          this.patch({ pending: false });
+        }
+      },
     });
     this.advancedConfirm = new ConfirmedSetting({
       read: () => this.send(Command.GET_ADVANCED_EQ),
@@ -60,24 +74,61 @@ class Equalizer {
     if (this.capabilities().pro && Response.ADVANCED_EQ.includes(frame.command)) {
       const value = frame.payload[0];
       if ((value === 0 || value === 1) && this.advancedConfirm.accept(value === 1)) {
-        if (value === 1) clearTimeout(this.customTimer);
+        if (value === 1) {
+          this.reset();
+          this.patch({ pending: false, savedPending: false, savedId: null });
+        }
         this.patch({ advanced: value === 1, advancedPending: false });
       }
       return true;
     }
     if (Response.EQ_PRESET.includes(frame.command)) {
       const preset = decodePreset(frame.payload);
-      if (this.confirm.accept(preset)) this.patch({ preset, pending: false });
+      if (preset === null || preset === undefined) return true;
+      this.confirmedPreset = preset;
+      if (this.confirm.accept(preset)) {
+        const request = this.savedRequest;
+        if (request) this.#sendSaved(request);
+        else {
+          const leftCustom = preset !== this.capabilities().eq.customId;
+          this.patch({ preset, pending: false, ...(leftCustom ? { savedId: null } : {}) });
+        }
+      }
       return true;
     }
     if (Response.CUSTOM_EQ.includes(frame.command)) {
       // Don't let a read that crossed a slider change undo the user's values.
-      if (Date.now() - this.lastLocalCustomAt > LOCAL_CUSTOM_WINS_MS) {
+      if (!this.savedRequest && Date.now() - this.lastLocalCustomAt > LOCAL_CUSTOM_WINS_MS) {
         this.patch({ custom: decodeCustomEq(frame.payload) });
       }
       return true;
     }
     return false;
+  }
+
+  applySaved(id, gains) {
+    const { customId } = this.capabilities().eq;
+    if (!id || !validGains(gains) || customId === null || this.confirm.pending || this.savedRequest) return false;
+
+    clearTimeout(this.customTimer);
+    clearTimeout(this.customReadTimer);
+    this.savedRequest = { id, gains: { ...gains } };
+    if (this.confirmedPreset === customId) {
+      this.#sendSaved(this.savedRequest);
+    } else {
+      this.confirm.begin(customId);
+      this.patch({ pending: true, savedPending: true });
+      this.send(this.#commands().set, encodePreset(customId));
+    }
+    return true;
+  }
+
+  #sendSaved({ id, gains }) {
+    const { customId, trebleHz } = this.capabilities().eq;
+    this.lastLocalCustomAt = Date.now();
+    this.savedRequest = null;
+    this.send(Command.SET_CUSTOM_EQ, encodeCustomEq(gains, trebleHz));
+    this.patch({ preset: customId, custom: gains, savedId: id, pending: false, savedPending: false });
   }
 
   setPreset(id) {
@@ -106,7 +157,7 @@ class Equalizer {
   // sends the full set to the earbuds (debounced).
   setCustom(bands) {
     const eq = this.capabilities().eq;
-    if (eq.customId === null) return;
+    if (eq.customId === null || this.savedRequest) return;
     const current = this.state().custom ?? { bass: 0, mid: 0, treble: 0 };
     const next = {
       bass: clampGain(bands.bass ?? current.bass),
@@ -123,6 +174,8 @@ class Equalizer {
   }
 
   reset() {
+    this.savedRequest = null;
+    this.confirmedPreset = null;
     this.confirm.reset();
     this.advancedConfirm.reset();
     clearTimeout(this.customTimer);

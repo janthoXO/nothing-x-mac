@@ -39,7 +39,7 @@ const MODELS = [
   { name: 'Nothing Ear (3)', anc: FULL, bass: 5, inEar: true, ring: 'buds', eq: 'nothing', treble: 3400, spatial: 6, dual: 'yes', sound: 'audiodo', gestures: null },
   { name: 'Nothing ear (1)', anc: 53, bass: 0, inEar: true, ring: 'single', eq: 'nothingNoCustom', treble: 3400, spatial: 0, dual: 'none', sound: null, gestures: null },
   { name: 'CMF Clip Pro', anc: FULL, bass: 3, inEar: false, ring: 'buds', eq: 'cmfNoDirac', treble: 3400, spatial: 6, dual: 'yes', sound: null, gestures: null },
-  { name: 'Neckband Pro', anc: FULL, bass: 5, inEar: false, ring: 'headphone', eq: 'nothing', treble: 6900, spatial: 6, dual: 'restart', sound: null, gestures: null },
+  { name: 'Neckband Pro', form: 'neckband', anc: FULL, bass: 5, inEar: false, ring: 'headphone', eq: 'nothing', treble: 6900, spatial: 6, dual: 'restart', sound: null, gestures: null },
   { name: 'Ear (Stick)', anc: 33, bass: 0, inEar: true, ring: 'buds', eq: 'nothing', treble: 3500, spatial: 0, dual: 'none', sound: null, gestures: null },
   { name: 'CMF Buds 2a', anc: 49, bass: 5, inEar: false, ring: 'buds', eq: 'cmfDirac7', treble: 6900, spatial: 0, dual: 'yes', sound: null, gestures: null },
   { name: 'CMF Buds 2', anc: FULL, bass: 5, inEar: true, ring: 'buds', eq: 'cmf', treble: 6900, spatial: 6, dual: 'yes', sound: null, gestures: 'cmfTap' },
@@ -78,6 +78,7 @@ function capabilitiesForName(name, modelId) {
 
   return {
     pro: model.id === 'B192',
+    form: model.form ?? null,
     transparency: Boolean(anc & ANC_BIT.TRANSPARENCY),
     strengths,
     adaptive: hasBase && Boolean(anc & ANC_BIT.ADAPTIVE),

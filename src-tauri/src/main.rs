@@ -9,6 +9,7 @@
 
 mod bridge;
 mod commands;
+mod eq_presets;
 mod login_item;
 mod platform;
 mod popover;
@@ -33,6 +34,8 @@ fn main() {
         .manage(popover::PopoverState::default())
         .invoke_handler(tauri::generate_handler![
             commands::init,
+            eq_presets::read_eq_presets,
+            eq_presets::write_eq_presets,
             commands::set_height,
             commands::set_tooltip,
             commands::open_author,

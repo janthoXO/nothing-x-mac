@@ -11,6 +11,7 @@ let spatialAudio = null;
 let dualConnection = null;
 let controls = null;
 let equalizer = null;
+let lastState = null;
 
 // One switch at a time across mode buttons and intensity segments.
 const switchLock = window.createSwitchLock({
@@ -33,6 +34,11 @@ function renderHeader(state) {
 }
 
 function renderBattery(battery, caps) {
+  const stereo = $('.bud[data-part="stereo"]');
+  const neckband = caps.form === 'neckband';
+  stereo.querySelector('.sym').hidden = neckband;
+  stereo.querySelector('.neckband-icon').toggleAttribute('hidden', !neckband);
+  stereo.querySelector('.bud-label').textContent = neckband ? 'Neckband' : 'Headphones';
   const single = Boolean(battery.stereo) || (caps.ring === 'headphone' && !battery.left && !battery.right && !battery.case);
   for (const part of ['stereo', 'left', 'right', 'case']) {
     const el = $(`.bud[data-part="${part}"]`);
@@ -59,7 +65,15 @@ function renderCapabilities(capabilities) {
   $('.option[data-mode="transparency"]').hidden = !capabilities.transparency;
 }
 
+function restoreNoiseControls() {
+  if (!lastState) return;
+  switchLock.sync(lastState.noisePending);
+  renderNoiseMode(lastState.noiseMode);
+  strengthControl.render(lastState);
+}
+
 function render(state) {
+  lastState = state;
   renderHeader(state);
   renderBattery(state.battery, state.capabilities);
   const locked = state.capabilities.pro && state.flatEq !== false;
@@ -107,7 +121,9 @@ async function main() {
   strengthControl = window.createStrengthControl({
     symbols,
     lock: switchLock,
-    onChange: (strength) => nx.setAncStrength(strength),
+    onChange: (strength) => {
+      if (!nx.setAncStrength(strength)) restoreNoiseControls();
+    },
   });
   bassControl = window.createBassControl({
     symbols,
@@ -128,7 +144,7 @@ async function main() {
     if (!btn || switchLock.locked || btn.getAttribute('aria-checked') === 'true') return;
     switchLock.lock(); // no more changes until the buds confirm this one
     renderNoiseMode(btn.dataset.mode);
-    nx.setNoiseMode(btn.dataset.mode);
+    if (!nx.setNoiseMode(btn.dataset.mode)) restoreNoiseControls();
   });
 
   $('#quit').addEventListener('click', () => nx.quit());

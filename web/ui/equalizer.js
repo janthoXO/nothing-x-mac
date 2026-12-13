@@ -35,6 +35,11 @@ window.createEqualizer = function createEqualizer({ api, views, symbols }) {
 
   let state = null;
   let builtKey = '';
+  let library;
+  import('./saved-eq.js').then(({ createSavedEq }) => {
+    library = createSavedEq(api);
+    if (state) library.render(state);
+  });
 
   button.addEventListener('click', () => {
     if (state?.connected && state.capabilities.eq.presets.length) views.open('view-eq');
@@ -94,7 +99,7 @@ window.createEqualizer = function createEqualizer({ api, views, symbols }) {
 
   function paintCustom(bands) {
     for (const band of BANDS) {
-      if (document.activeElement !== sliders[band]) sliders[band].value = String(bands[band]);
+      sliders[band].value = String(bands[band]);
       values[band].textContent = formatGain(bands[band]);
       paintSlider(sliders[band], bands[band]);
     }
@@ -116,6 +121,7 @@ window.createEqualizer = function createEqualizer({ api, views, symbols }) {
 
   function render(next) {
     state = next;
+    library?.render(next);
     const eqCaps = next.capabilities.eq;
     const flatLocked = next.capabilities.pro && next.flatEq !== false;
     button.disabled = !next.connected || eqCaps.presets.length === 0 || flatLocked;
@@ -140,6 +146,7 @@ window.createEqualizer = function createEqualizer({ api, views, symbols }) {
 
     const showCustom = !proLocked && eqCaps.customId !== null && next.eq.preset === eqCaps.customId;
     custom.hidden = !showCustom;
+    for (const slider of Object.values(sliders)) slider.disabled = next.eq.pending || next.eq.savedPending;
     if (showCustom) paintCustom(next.eq.custom ?? { bass: 0, mid: 0, treble: 0 });
   }
 

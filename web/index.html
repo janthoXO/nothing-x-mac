@@ -222,6 +222,23 @@
         </label>
         <div class="qs-tiles" id="eq-tiles" role="radiogroup" aria-label="Equalizer preset"></div>
 
+        <section class="eq-library" id="eq-library" hidden aria-label="Saved Presets">
+          <label for="eq-saved-select">Saved Presets</label>
+          <div class="eq-library-row">
+            <select id="eq-saved-select"></select>
+            <button type="button" id="eq-saved-menu" aria-label="Manage preset">⋯</button>
+          </div>
+          <span id="eq-saved-status" role="status"></span>
+          <form id="eq-saved-form" hidden>
+            <label for="eq-saved-name">Preset name</label>
+            <div class="eq-library-row">
+              <input id="eq-saved-name" required maxlength="64" />
+              <button type="submit">Save</button>
+              <button type="button" id="eq-saved-cancel">Cancel</button>
+            </div>
+          </form>
+        </section>
+
         <!-- Custom: live curve over three band sliders -->
         <div class="eq-custom" id="eq-custom" hidden>
           <svg class="eq-curve" viewBox="0 0 260 64" preserveAspectRatio="none" aria-hidden="true">
@@ -245,6 +262,10 @@
               <input type="range" min="-6" max="6" step="1" value="0" data-band="treble" aria-label="Treble" />
               <span class="eq-value" data-value-for="treble">0 dB</span>
             </label>
+          </div>
+          <div class="eq-library-row eq-library-actions">
+            <button type="button" id="eq-saved-update" hidden>Update Preset</button>
+            <button type="button" id="eq-saved-new" hidden>Save as New</button>
           </div>
         </div>
       </div>

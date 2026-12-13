@@ -808,3 +808,43 @@ hr {
 .made-by-name { color: var(--text); font-weight: 600; }
 
 .option:disabled, .eq-tile:disabled { opacity: 0.5; }
+
+.eq-library {
+  display: grid;
+  gap: 5px;
+  margin: 10px 14px 0;
+  font-size: 12px;
+}
+
+.eq-library-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.eq-library-row select,
+.eq-library-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.eq-library-row button,
+.eq-library-row select,
+.eq-library-row input {
+  padding: 4px 7px;
+  border: 1px solid var(--separator);
+  border-radius: 6px;
+  background: var(--chip);
+  color: var(--text);
+  font: inherit;
+}
+
+.eq-library-actions {
+  justify-content: flex-end;
+  margin: 0 14px 6px;
+}
+
+#eq-saved-status,
+#eq-saved-form label {
+  color: var(--text-secondary);
+}

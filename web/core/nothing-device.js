@@ -166,6 +166,11 @@ class NothingDevice extends Emitter {
     if (this.#canSetSimpleEq()) this.equalizer.setCustom(bands);
   }
 
+  applySavedEq(id, gains) {
+    if (!this.#canSetSimpleEq()) return false;
+    return this.equalizer.applySaved(id, gains);
+  }
+
   #canSetSimpleEq() {
     const { connected, capabilities, flatEq, eq } = this.state;
     return connected && (!capabilities.pro || (flatEq === false && eq.advanced === false && !eq.advancedPending && !eq.pending));
@@ -333,7 +338,7 @@ class NothingDevice extends Emitter {
         if (value !== 0 && value !== 1) continue;
         if (this.state.flatEq === (value === 1)) continue;
         this.equalizer.reset();
-        this.#update({ flatEq: value === 1, eq: { ...this.state.eq, advanced: null, pending: false, advancedPending: false } });
+        this.#update({ flatEq: value === 1, eq: { ...this.state.eq, advanced: null, pending: false, advancedPending: false, savedId: null, savedPending: false } });
         if (value === 0) {
           this.#send(Command.GET_ADVANCED_EQ);
           this.#send(Command.GET_EQ);

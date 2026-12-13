@@ -20,6 +20,10 @@
 
 <p align="center">
   <a href="https://buymeacoffee.com/yashraut362"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Buy me a coffee" height="32"></a>
+  &nbsp;
+  <a href="https://www.instagram.com/reel/Dg0iduKBfP3/">
+    <img src="https://img.shields.io/badge/Watch%20Carl%20Pei%27s%20Reel-E4405F?style=for-the-badge&amp;logo=instagram&amp;logoColor=white" alt="Watch Carl Pei’s Instagram Reel featuring Nothing X" height="32">
+  </a>
 </p>
 
 <p align="center">
@@ -33,12 +37,6 @@
 <p align="center">
   <a href="https://x.com/getpeid/status/2122427176977047884">
     <img src="docs/media/getpeid-post.png" width="560" alt="Carl Pei (@getpeid) on X: Cool, was thinking of building this myself!">
-  </a>
-</p>
-
-<p align="center">
-  <a href="https://www.instagram.com/reel/Dg0iduKBfP3/">
-    <img src="https://img.shields.io/badge/Watch%20Carl%20Pei%27s%20Reel-E4405F?style=for-the-badge&amp;logo=instagram&amp;logoColor=white" alt="Watch Carl Pei’s Instagram Reel featuring Nothing X" height="36">
   </a>
 </p>
 

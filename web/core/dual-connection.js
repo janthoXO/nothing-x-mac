@@ -67,7 +67,10 @@ class DualConnection {
       return true;
     }
     if (Response.DUAL_LIST.includes(frame.command)) {
-      this.#mergePage(decodeDualList(frame.payload));
+      const [total, start, count] = frame.payload;
+      const next = start + count;
+      // Some devices close the control channel when asked for a page past the end.
+      this.#mergePage(decodeDualList(frame.payload), count > 0 && next < total ? next : null);
       return true;
     }
     if (Response.DUAL_DEVICE_EVENT.includes(frame.command)) {
@@ -113,8 +116,8 @@ class DualConnection {
     this.send(Command.GET_DUAL_LIST, encodeDualListRequest(start));
   }
 
-  // Pages may repeat devices; keep requesting while new ones keep arriving.
-  #mergePage(page) {
+  // Pages may repeat devices; only advance when the reply adds new ones.
+  #mergePage(page, next) {
     const devices = [...this.state().devices];
     let added = false;
     for (const device of page) {
@@ -126,7 +129,7 @@ class DualConnection {
       }
     }
     this.patch({ devices: sortDevices(devices) });
-    if (added && page.length && this.pagesRequested < MAX_LIST_PAGES) this.#requestPage(devices.length);
+    if (next !== null && added && this.pagesRequested < MAX_LIST_PAGES) this.#requestPage(next);
   }
 
   #onDeviceEvent({ mac, isConnected }) {

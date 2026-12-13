@@ -29,10 +29,18 @@ class BluetoothBridge extends Emitter {
   async start() {
     if (this.#started) return;
     this.#started = true;
-    await this.#listen('bridge:message', (event) => this.#onMessage(event.payload));
-    // The earbuds may have connected before this page loaded.
+    let connectionRevision = 0;
+    await this.#listen('bridge:message', ({ payload }) => {
+      if (payload?.type === 'connected' || payload?.type === 'disconnected') connectionRevision++;
+      this.#onMessage(payload);
+    });
+    // The earbuds may have connected before this page loaded. Prefer any live
+    // connection event that arrives while the snapshot request is in flight.
+    const revision = connectionRevision;
     const connection = await this.#invoke('bridge_connection');
-    if (connection) this.#onMessage({ type: 'connected', ...connection });
+    if (connection && revision === connectionRevision) {
+      this.#onMessage({ type: 'connected', ...connection });
+    }
   }
 
   // The shell owns the helper process and closes it cleanly on quit.

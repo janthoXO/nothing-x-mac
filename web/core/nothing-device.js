@@ -60,7 +60,9 @@ class NothingDevice extends Emitter {
 
     this.noise = new ConfirmedSetting({
       read: () => this.#send(Command.GET_NOISE_MODE),
-      matches: (r, t) => r.mode === t.mode && (r.mode !== 'anc' || r.strength === t.strength),
+      matches: (r, t) => r.mode === t.mode && (
+        r.mode !== 'anc' || !this.state.capabilities.strengths.length || r.strength === t.strength
+      ),
       onTimeout: () => this.#setNoiseState(this.confirmedNoise?.mode ?? null, this.confirmedNoise?.strength ?? null),
     });
     this.bassSetting = new ConfirmedSetting({

@@ -38,7 +38,7 @@ fn main() {
     }));
 
     #[cfg(windows)]
-    let builder = builder.on_page_load(|webview, _| tray_guide::on_page_load(&webview));
+    let builder = builder.on_page_load(|webview, _| tray_guide::on_page_load(webview));
 
     #[cfg_attr(not(target_os = "macos"), allow(unused_mut))]
     let mut app = builder

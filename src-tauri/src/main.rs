@@ -15,9 +15,9 @@ mod platform;
 mod popover;
 mod popup_menu;
 mod tray;
-mod updates;
 #[cfg(windows)]
 mod tray_guide;
+mod updates;
 
 use tauri::{AppHandle, Manager, RunEvent};
 
@@ -82,7 +82,6 @@ fn main() {
             if !tray_guide::is_startup(std::env::args()) {
                 tray_guide::show(&handle, false);
             }
-
 
             // Dev convenience: NXM_OPEN=1 npm start opens the popover on launch.
             if std::env::var_os("NXM_OPEN").is_some() {
